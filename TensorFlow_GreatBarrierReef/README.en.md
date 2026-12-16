@@ -28,7 +28,27 @@ The AI can make two kinds of mistakes: **missing** a starfish, or **reporting on
 
 ## 3. The approach
 
-We used YOLOv5, a publicly available AI model that finds objects in images. The experiments below come from our team's submission history. Scores are the ones that decided the final ranking.
+We used YOLOv5, a publicly available AI model that finds objects in images.
+
+### How the work progressed
+
+I studied the competition forum and public notebooks. The method was not fixed from the start. Along the way I drew on a post by a member of the first-place team, [Yolov5 (higher resolution) is all you need](https://www.kaggle.com/competitions/tensorflow-great-barrier-reef/discussion/300638), which argued that larger images help find small objects. Its comments also discussed running the model on larger images than it was trained on.
+
+I tested these ideas by submitting different sizes and settings. Dates are in Korean time.
+
+| When (2022) | What I did | Result |
+|---|---|---|
+| Jan 31 – Feb 6 | Fixed errors in the submission code and got the first scores | Interim scores of 0.214–0.601 |
+| Feb 7 – 9 | Ran the model on images enlarged up to 6400 | Interim score reached 0.665, but results were uneven |
+| Feb 9 – 11 | Settled on 3584 and compared different cut-offs | **Produced the submission that scored 0.683** |
+| Feb 11 – 12 | Compared against small models at 1280 | Lower, with interim scores of 0.337–0.451 |
+| Feb 12 – 15 | Tried larger models (m6, l6, x6) at 2560 and 3840 | m6 at 3840 reached final scores of 0.671–0.673 |
+
+Besides the submission scores, I used an [evaluation notebook](notebooks/02_evaluation.ipynb) that calculates how the F2 score changes with the cut-off.
+
+### What the experiments showed
+
+The experiments below come from our team's submission history. Scores are the ones that decided the final ranking.
 
 **Larger images scored higher.** The originals are 1280 pixels wide. Enlarging them probably makes small starfish easier to find.
 
@@ -101,6 +121,8 @@ The training notebook works like this:
 | `m6_3840_adam_NoAug_C035_I05` | 0.671 | 0.579 |
 | `s6_3200_k7_c031_i05` | 0.656 | 0.575 |
 | `Submission_6400` Version 2 | 0.656 | 0.665 |
+
+The submission behind the final score used an inference size of 3584, a confidence threshold of 0.35 and an NMS IoU threshold of 0.5. The model appears to be YOLOv5s6, but the submission notebook no longer exists, so this is unconfirmed.
 
 In the names, `c` appears to be the confidence threshold, `i` the NMS IoU threshold, and `Aug` test-time augmentation. The cut-off comparison uses the private scores of `best_3584_05_05`, `best_3584_04_05` and `best_3584_03_05`.
 
