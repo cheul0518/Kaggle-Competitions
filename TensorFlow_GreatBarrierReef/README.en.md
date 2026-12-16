@@ -67,9 +67,25 @@ The 6400 candidate had the best interim score, but 3584 had the best final score
 
 This was a shared result with three teammates. I could not find a record of exactly who did what.
 
+## 6. Notebooks
+
+This is code I used in Google Colab during the competition. Both notebooks open directly on GitHub.
+
+| Notebook | What it does |
+|---|---|
+| [01_training.ipynb](notebooks/01_training.ipynb) | Prepares the images and trains the AI model |
+| [02_evaluation.ipynb](notebooks/02_evaluation.ipynb) | Counts missed starfish and false alarms, then looks for the cut-off with the best score |
+
+The training notebook works like this:
+
+- It keeps only about three images without starfish from each video sequence, so training focuses on images that contain them.
+- It splits 4,973 images into 4,406 for training and 567 for checking.
+- It flips and combines images to show the model more variety.
+
 ## Notes
 
-- I could not find the training code, so this folder contains only this description.
+- The notebooks are working copies, not the training record of the final model. The saved training run was stopped by hand partway through. I could not find the notebooks used for the submissions.
+- Outputs with competition images or account details were removed. Some functions come from other participants' public code, credited at the top of each notebook.
 - Model types and image sizes are read from the names we gave our submissions. Some submissions changed several settings at once, so a score difference cannot be credited to one cause alone.
 
 <details>
@@ -94,3 +110,4 @@ In the names, `c` appears to be the confidence threshold, `i` the NMS IoU thresh
 
 - About the competition data: [The CSIRO Crown-of-Thorn Starfish Detection Dataset](https://arxiv.org/abs/2111.14311)
 - AI model: [YOLOv5](https://github.com/ultralytics/yolov5)
+- Borrowed functions: [bbox](https://github.com/awsaf49/bbox) (Awsaf, [MIT license](notebooks/LICENSE-bbox.txt))
