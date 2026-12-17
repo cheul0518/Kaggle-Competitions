@@ -34,15 +34,15 @@ We took YOLOv5, a publicly available AI model that finds objects in images, and 
 
 The starfish appear very small in 1280×720 underwater frames, so the most important fine-tuning condition was the size of the images fed to the model (input resolution).
 
-The catch is that GPU memory grows quickly as images get larger. On a Google Colab P100 (16 GB), even the smallest model (YOLOv5s6) used 14–15 GB when trained at size 3840 with four images per batch. On the same hardware, **a larger model** and **a larger image** had to be traded off against each other, and finding that balance was the core of the experiments.
+The catch is that GPU memory grows quickly as images get larger. On a Google Colab P100 (16 GB), even YOLOv5s6, the smallest model I tried, used up to about 15.4 GB when trained at size 3840 with four images per batch. On the same hardware, **a larger model** and **a larger image** had to be traded off against each other, and finding that balance was the core of the experiments.
 
 ### How the work progressed
 
-The first runs of the small model at 1280 plateaued at interim scores of 0.34–0.45. To understand why, I studied the competition forum and public notebooks, including a post by a member of the first-place team, [Yolov5 (higher resolution) is all you need](https://www.kaggle.com/competitions/tensorflow-great-barrier-reef/discussion/300638), which argued that larger images help find small objects. Its comments also discussed running the model on larger images than it was trained on.
+I studied the competition forum and public notebooks, including a post by a member of the first-place team, [Yolov5 (higher resolution) is all you need](https://www.kaggle.com/competitions/tensorflow-great-barrier-reef/discussion/300638), which argued that larger images help find small objects. Its comments also discussed running the model on larger images than it was trained on.
 
 Building on this, the team made 72 submissions in total, varying model size (s6, m6, l6, x6), training and inference image size (1280–3840, with inference up to 6400), epochs and batch size, and the cut-off (0.15–0.5). Dates are in Korean time.
 
-| When (2022) | What I did | Result |
+| When (2022) | What we did | Result |
 |---|---|---|
 | Jan 31 – Feb 6 | Fixed errors in the submission code and got the first scores | Interim scores of 0.214–0.601 |
 | Feb 7 – 9 | Ran the model on images enlarged up to 6400 | Interim score reached 0.665, but results were uneven |
@@ -50,27 +50,29 @@ Building on this, the team made 72 submissions in total, varying model size (s6,
 | Feb 11 – 12 | Compared against small models at 1280 | Lower, with interim scores of 0.337–0.451 |
 | Feb 12 – 15 | Tried larger models (m6, l6, x6) at 2560 and 3840 | m6 at 3840 reached final scores of 0.671–0.673 |
 
-Besides the submission scores, I built an [evaluation notebook](notebooks/02_evaluation.ipynb) that calculates how the F2 score changes with the cut-off on held-out data split by video sequence (10-fold GroupKFold), and used it to compare cut-offs.
+Besides the submission scores, I built an [evaluation notebook](notebooks/02_evaluation.ipynb) that calculates how the F2 score changes with the cut-off on held-out data split by video sequence (10-fold GroupKFold). However, this held-out data may have included training images, so its scores came out implausibly high (F2 0.97), and the final cut-off was chosen from the submission scores.
 
 ### Model size × image size
 
-These scores come from our team's submission history. Each cell is `final score / interim score`.
+These scores come from our team's submission history. Each cell is `final score / interim score`, and the columns are the **inference** image sizes read from the submission names. The memory limit above applies to **training**; the training size of each submission was not recorded.
 
 | Model | 1280 | 2240–2560 | 3200 | 3584 | 3840 |
 |---|---|---|---|---|---|
-| Small (s6) | 0.36–0.47 / 0.34–0.45 | 0.520 / 0.453 (2240) | 0.656 / 0.575 | **0.683 / 0.650** | – |
+| Small (s6) | 0.36–0.47 / 0.34–0.45 | 0.520 / 0.453 (2240) | 0.656 / 0.575 | **0.683 / 0.650**\* | – |
 | Medium (m6) | – | 0.590–0.623 / 0.48–0.52 (2560) | – | – | 0.671–0.673 / 0.572–0.579 |
 | Large (l6) | 0.472 / 0.373 | 0.611–0.619 / 0.49–0.56 (2560) | – | – | – |
 | Extra large (x6) | – | 0.563 / 0.485 (2560) | – | – | – |
 
+\* There were several 3584 submissions (final scores 0.639–0.683); the table shows the best. The model behind 0.683 was probably YOLOv5s6, but the submission notebook no longer exists, so this is unconfirmed.
+
 Two trends stand out.
 
 1. **With the same model, larger images scored higher.** Raising the small model's (s6) image size from 1280 → 2240 → 3200 → 3584 steadily raised the final score from 0.47 → 0.52 → 0.66 → 0.68.
-2. **At the same image size, larger models did not help much.** At 2560, m6, l6 and x6 stayed at 0.56–0.62, and the largest, x6, scored lowest. The small s6 at 3584 scored highest of all.
+2. **Enlarging the model helped less than enlarging the image.** At 2560, m6, l6 and x6 scored 0.56–0.62, and the largest, x6, scored lowest. There is no s6 result at 2560 for a direct comparison, but the best score came from a submission at 3584 with what was probably s6.
 
-On this data, image size mattered more than model size, and with limited GPU memory **a small model with large images** was the most effective combination.
+Within these submission records, image size mattered more than model size, and with limited GPU memory **a small model with large images** gave the best result. Other settings such as epochs also changed between submissions, so the result cannot be credited to image size alone.
 
-Larger was not always better. Submissions that ran the model on images enlarged to 6400, far beyond the training size, were uneven, from 0.241 to 0.656.
+Larger was not always better. Submissions that ran the model on images enlarged to 6400 were uneven, from 0.241 to 0.656.
 
 **A lower cut-off scored higher.** The AI reports how likely it is that something is a starfish, and marks it only if that number is above a chosen cut-off. With the same model, lowering the cut-off from 0.5 to 0.4 to 0.3 raised the final score from 0.618 to 0.635 to 0.644. This fits a scoring rule that penalizes misses more. The final model, however, scored the same at 0.35 and 0.45.
 
@@ -104,7 +106,7 @@ This is code I used in Google Colab during the competition. Both notebooks open 
 | Notebook | What it does |
 |---|---|
 | [01_training.ipynb](notebooks/01_training.ipynb) | Prepares the images and trains the AI model |
-| [02_evaluation.ipynb](notebooks/02_evaluation.ipynb) | Counts missed starfish and false alarms, then looks for the cut-off with the best score |
+| [02_evaluation.ipynb](notebooks/02_evaluation.ipynb) | Counts missed starfish and false alarms, then scores each cut-off (the held-out data may include training images) |
 
 The training notebook works like this:
 

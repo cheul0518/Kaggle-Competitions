@@ -38,7 +38,7 @@ Kaggle 대회에 참가한 기록입니다. 대회마다 폴더를 하나씩 두
 - **어려웠던 점:** 넓은 바닷속 사진에서 작은 불가사리를 놓치지 않아야 함
 - **해결 방법**
   - 물체를 찾는 공개 AI 모델(YOLOv5) 사용
-  - 한정된 GPU에서 사진 크기와 모델 크기의 균형을 시험해, 작은 모델에 큰 사진을 넣는 조합이 가장 좋다는 것을 찾음
+  - 한정된 GPU에서 사진 크기와 모델 크기의 균형을 시험함. 제출 기록에서는 작은 모델에 큰 사진을 넣는 조합이 가장 좋았음
 - **결과:** 4인 팀의 팀장으로 참가해 2,025팀 중 79위, 은메달
 
 ### English
@@ -47,5 +47,5 @@ Kaggle 대회에 참가한 기록입니다. 대회마다 폴더를 하나씩 두
 - **Challenge:** Small starfish had to be found in wide underwater scenes without missing any
 - **Approach**
   - Used a publicly available object-finding AI model (YOLOv5)
-  - Tested the balance between image size and model size on limited GPU memory, and found a small model with large images worked best
+  - Tested the balance between image size and model size on limited GPU memory; in the submission records, a small model with large images did best
 - **Result:** Silver medal, 79th of 2,025 teams, as leader of a team of four
