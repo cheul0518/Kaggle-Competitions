@@ -12,7 +12,7 @@ I led a team of four in an international competition to find coral-eating starfi
 | Who ran it? | Sponsored by Google's TensorFlow team, working with CSIRO, Australia's national science agency |
 | What did we build? | An AI model that draws a box around each starfish in an underwater image |
 | What was hard? | Finding small starfish in wide underwater scenes without missing any |
-| How did we approach it? | Repeated tests with different image sizes and cut-offs |
+| How did we approach it? | Balanced image size against model size on limited GPU memory, then tuned the cut-off |
 | Result | 0.683 out of 1, silver medal |
 | Where can I check? | Team Reef Finder on the [leaderboard](https://www.kaggle.com/competitions/tensorflow-great-barrier-reef/leaderboard) |
 
@@ -28,13 +28,19 @@ The AI can make two kinds of mistakes: **missing** a starfish, or **reporting on
 
 ## 3. The approach
 
-We used YOLOv5, a publicly available AI model that finds objects in images.
+We took YOLOv5, a publicly available AI model that finds objects in images, and retrained it on the competition data (fine-tuning).
+
+### Key condition: balancing image size against model size
+
+The starfish appear very small in 1280×720 underwater frames, so the most important fine-tuning condition was the size of the images fed to the model (input resolution).
+
+The catch is that GPU memory grows quickly as images get larger. On a Google Colab P100 (16 GB), even the smallest model (YOLOv5s6) used 14–15 GB when trained at size 3840 with four images per batch. On the same hardware, **a larger model** and **a larger image** had to be traded off against each other, and finding that balance was the core of the experiments.
 
 ### How the work progressed
 
-I studied the competition forum and public notebooks. The method was not fixed from the start. Along the way I drew on a post by a member of the first-place team, [Yolov5 (higher resolution) is all you need](https://www.kaggle.com/competitions/tensorflow-great-barrier-reef/discussion/300638), which argued that larger images help find small objects. Its comments also discussed running the model on larger images than it was trained on.
+The first runs of the small model at 1280 plateaued at interim scores of 0.34–0.45. To understand why, I studied the competition forum and public notebooks, including a post by a member of the first-place team, [Yolov5 (higher resolution) is all you need](https://www.kaggle.com/competitions/tensorflow-great-barrier-reef/discussion/300638), which argued that larger images help find small objects. Its comments also discussed running the model on larger images than it was trained on.
 
-I tested these ideas by submitting different sizes and settings. Dates are in Korean time.
+Building on this, the team made 72 submissions in total, varying model size (s6, m6, l6, x6), training and inference image size (1280–3840, with inference up to 6400), epochs and batch size, and the cut-off (0.15–0.5). Dates are in Korean time.
 
 | When (2022) | What I did | Result |
 |---|---|---|
@@ -44,25 +50,29 @@ I tested these ideas by submitting different sizes and settings. Dates are in Ko
 | Feb 11 – 12 | Compared against small models at 1280 | Lower, with interim scores of 0.337–0.451 |
 | Feb 12 – 15 | Tried larger models (m6, l6, x6) at 2560 and 3840 | m6 at 3840 reached final scores of 0.671–0.673 |
 
-Besides the submission scores, I used an [evaluation notebook](notebooks/02_evaluation.ipynb) that calculates how the F2 score changes with the cut-off.
+Besides the submission scores, I built an [evaluation notebook](notebooks/02_evaluation.ipynb) that calculates how the F2 score changes with the cut-off on held-out data split by video sequence (10-fold GroupKFold), and used it to compare cut-offs.
 
-### What the experiments showed
+### Model size × image size
 
-The experiments below come from our team's submission history. Scores are the ones that decided the final ranking.
+These scores come from our team's submission history. Each cell is `final score / interim score`.
 
-**Larger images scored higher.** The originals are 1280 pixels wide. Enlarging them probably makes small starfish easier to find.
+| Model | 1280 | 2240–2560 | 3200 | 3584 | 3840 |
+|---|---|---|---|---|---|
+| Small (s6) | 0.36–0.47 / 0.34–0.45 | 0.520 / 0.453 (2240) | 0.656 / 0.575 | **0.683 / 0.650** | – |
+| Medium (m6) | – | 0.590–0.623 / 0.48–0.52 (2560) | – | – | 0.671–0.673 / 0.572–0.579 |
+| Large (l6) | 0.472 / 0.373 | 0.611–0.619 / 0.49–0.56 (2560) | – | – | – |
+| Extra large (x6) | – | 0.563 / 0.485 (2560) | – | – | – |
 
-| Model | Image size (pixels) | Score |
-|---|---|---|
-| Small (s6) | 1280 | 0.359–0.470 |
-| Small (s6) | 3200 | 0.656 |
-| Small (s6) | 3584 | 0.639–0.679 |
-| Medium (m6) | 2560 | 0.590–0.623 |
-| Medium (m6) | 3840 | 0.671–0.673 |
+Two trends stand out.
 
-Larger was not always better. Submissions at 6400 were uneven, from 0.241 to 0.656.
+1. **With the same model, larger images scored higher.** Raising the small model's (s6) image size from 1280 → 2240 → 3200 → 3584 steadily raised the final score from 0.47 → 0.52 → 0.66 → 0.68.
+2. **At the same image size, larger models did not help much.** At 2560, m6, l6 and x6 stayed at 0.56–0.62, and the largest, x6, scored lowest. The small s6 at 3584 scored highest of all.
 
-**A lower cut-off scored higher.** The AI reports how likely it is that something is a starfish, and marks it only if that number is above a chosen cut-off. With the same model, lowering the cut-off from 0.5 to 0.4 to 0.3 raised the score from 0.618 to 0.635 to 0.644. This fits a scoring rule that penalizes misses more. The final model, however, scored the same at 0.35 and 0.45.
+On this data, image size mattered more than model size, and with limited GPU memory **a small model with large images** was the most effective combination.
+
+Larger was not always better. Submissions that ran the model on images enlarged to 6400, far beyond the training size, were uneven, from 0.241 to 0.656.
+
+**A lower cut-off scored higher.** The AI reports how likely it is that something is a starfish, and marks it only if that number is above a chosen cut-off. With the same model, lowering the cut-off from 0.5 to 0.4 to 0.3 raised the final score from 0.618 to 0.635 to 0.644. This fits a scoring rule that penalizes misses more. The final model, however, scored the same at 0.35 and 0.45.
 
 ## 4. The final choice
 
