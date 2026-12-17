@@ -8,7 +8,7 @@
 
 | 질문 | 답 |
 |---|---|
-| 어떤 대회인가 | [HuBMAP + HPA - Hacking the Human Body](https://www.kaggle.com/competitions/hubmap-organ-segmentation). 데이터 분석 대회 사이트 Kaggle에서 2022년 6~9월에 열림 |
+| 어떤 대회인가 | [HuBMAP + HPA - Hacking the Human Body](https://www.kaggle.com/competitions/hubmap-organ-segmentation). 데이터 분석 대회 사이트 Kaggle에서 2022년 6\~9월에 열림 |
 | 무엇을 만들었나 | 장기 사진을 넣으면 중요한 구조의 위치를 찾아 주는 AI 모델 |
 | 무엇이 어려웠나 | AI가 공부할 때 쓰는 학습용 사진과 점수를 매길 때 쓰는 채점용 사진이 서로 다른 방식으로 만들어짐 |
 | 어떻게 풀었나 | 학습용 사진을 채점용 사진과 비슷하게 바꿔 원본과 함께 학습시킴 |
